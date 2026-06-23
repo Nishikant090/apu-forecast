@@ -1,0 +1,23 @@
+date,holiday_name,category,is_gazetted,is_potential_industrial_disruption
+2017-01-01,English New Year,national,False,False
+2017-01-14,Makar Sankranti,regional_major,True,False
+2017-01-14,Tusu Parab,jharkhand_local,False,False
+2017-01-26,Republic Day,national,True,False
+2017-03-12,Holika Dahan,regional_major,False,False
+2017-03-13,Holi,regional_major,True,False
+2017-03-30,Sarhul (Jharkhand New Year),jharkhand_local,True,False
+2017-06-30,Hul Diwas (Santal Hul Anniversary),jharkhand_local,True,False
+2017-08-07,Raksha Bandhan,regional_major,False,False
+2017-08-15,Independence Day,national,True,False
+2017-08-17,Karam Puja,jharkhand_local,True,False
+2017-08-25,Ganesh Chaturthi,regional_major,False,False
+2017-09-30,Dussehra (Vijayadashami),regional_major,True,False
+2017-10-02,Gandhi Jayanti,national,True,False
+2017-10-19,Diwali (Lakshmi Puja),regional_major,True,False
+2017-10-19,Sohrai (Cattle Festival),jharkhand_local,False,False
+2017-10-20,Govardhan Puja,regional_major,False,False
+2017-10-21,Bhai Dooj,regional_major,False,False
+2017-10-26,Chhath Puja (Day 1),regional_major,True,False
+2017-10-27,Chhath Puja (Day 2 - Surya Sandhya Arghya),regional_major,True,False
+2017-11-04,Guru Nanak Jayanti,regional_major,False,False
+2017-12-25,Christmas,national,True,False

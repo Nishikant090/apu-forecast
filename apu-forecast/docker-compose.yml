@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: apu_backend
+    ports:
+      - "8000:8000"
+    # The backend fetches live weather from Open-Meteo on /api/weather calls.
+    # It does NOT need any secrets or environment variables for basic operation.
+    # Optional: set PYTHONUNBUFFERED so logs appear immediately in docker logs.
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s   # give models time to load
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: apu_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_started   # start frontend once backend container is up
+    # The dashboard's JS fetches the API from the browser — which means it uses
+    # the HOST's address (localhost:8000), not the container-internal hostname.
+    # So no environment variable injection is needed; the default API base URL
+    # in the UI (http://localhost:8000) works correctly when both containers
+    # are exposed to the host via the ports above.

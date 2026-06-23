@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APU Grid Forecast — Dhanbad Feeder Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0B0E12;
+    --bg-1:#11151B;
+    --bg-2:#171C24;
+    --line:#262C36;
+    --line-bright:#3A4250;
+    --text-hi:#EDEFF2;
+    --text-mid:#9AA3B2;
+    --text-low:#5C6473;
+    --amber:#F2A93B;
+    --amber-dim:#7A5A22;
+    --f1:#5BA8F2;
+    --f2:#3DD68C;
+    --f3:#F2A93B;
+    --alert:#E5564A;
+    --holiday:#C97FE0;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(242,169,59,0.05), transparent 60%),
+      var(--bg-0);
+    color:var(--text-hi);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .disp{font-family:'Oswald',sans-serif;}
+
+  /* ===== Top bar ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:50%;
+    border:2px solid var(--amber);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--amber); font-family:'Oswald',sans-serif; font-weight:700; font-size:14px;
+    box-shadow:0 0 14px rgba(242,169,59,0.25);
+  }
+  .brand-text .t1{font-family:'Oswald',sans-serif;font-weight:600;font-size:17px;letter-spacing:0.04em;text-transform:uppercase;}
+  .brand-text .t2{font-size:11px;color:var(--text-mid);letter-spacing:0.03em;}
+  .status-pill{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 12px;border:1px solid var(--line-bright);border-radius:20px;
+    font-size:11px;color:var(--text-mid);letter-spacing:0.04em;text-transform:uppercase;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--f2);box-shadow:0 0 8px var(--f2);}
+  .dot.bad{background:var(--alert);box-shadow:0 0 8px var(--alert);}
+  .dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber);}
+
+  /* ===== Layout ===== */
+  .wrap{max-width:1400px;margin:0 auto;padding:24px 28px 60px;}
+  .grid{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+  @media (max-width:980px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+  }
+  .panel + .panel{margin-top:20px;}
+  .panel-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .panel-title{
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;
+    letter-spacing:0.08em;text-transform:uppercase;color:var(--text-hi);
+  }
+  .panel-sub{font-size:11px;color:var(--text-low);}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;
+    color:var(--amber);text-transform:uppercase;margin-bottom:6px;display:block;
+  }
+
+  /* ===== Hero readout (signature element) ===== */
+  .hero{
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    flex-wrap:wrap;
+  }
+  .readout{
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .readout-digits{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:54px;
+    letter-spacing:0.02em; color:var(--amber);
+    text-shadow:0 0 22px rgba(242,169,59,0.35);
+    font-variant-numeric:tabular-nums;
+  }
+  .readout-label{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-mid);
+    line-height:1.5; text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .block-track{
+    display:flex; gap:2px; margin-top:14px; height:20px; align-items:flex-end;
+  }
+  .block-tick{
+    width:4px; background:var(--line-bright); border-radius:1px; flex:1; min-width:1px;
+  }
+  .block-tick.past{background:var(--amber-dim);}
+  .block-tick.now{background:var(--amber); box-shadow:0 0 8px var(--amber);}
+
+  .total-now{
+    text-align:right;
+  }
+  .total-now .num{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;color:var(--text-hi);}
+  .total-now .unit{font-size:13px;color:var(--text-mid);margin-left:4px;}
+  .total-now .lbl{font-size:11px;color:var(--text-low);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+
+  /* ===== Chart panel ===== */
+  .legend-row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px;}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-mid);}
+  .legend-swatch{width:11px;height:11px;border-radius:2px;}
+  .chart-box{position:relative;height:340px;margin-top:12px;}
+
+  /* ===== Side rail ===== */
+  .weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .weather-cell{
+    border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px;
+    background:var(--bg-1);
+  }
+  .weather-cell .v{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--text-hi);}
+  .weather-cell .l{font-size:10px;color:var(--text-low);text-transform:uppercase;letter-spacing:0.06em;margin-top:3px;}
+  .weather-source{font-size:10px;color:var(--text-low);margin-top:10px;font-family:'JetBrains Mono',monospace;}
+  .weather-source.live{color:var(--f2);}
+  .weather-source.synth{color:var(--amber);}
+
+  .holiday-list{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;}
+  .holiday-item{
+    display:flex; gap:10px; align-items:flex-start;
+    padding:9px 10px; border-radius:var(--radius); border:1px solid var(--line);
+    background:var(--bg-1);
+  }
+  .holiday-item.local{border-left:3px solid var(--holiday);}
+  .holiday-date{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-mid);
+    white-space:nowrap; padding-top:1px;
+  }
+  .holiday-name{font-size:12.5px;color:var(--text-hi); line-height:1.3;}
+  .holiday-tag{
+    display:inline-block;margin-top:3px;font-size:9.5px;letter-spacing:0.05em;
+    text-transform:uppercase;color:var(--holiday);font-family:'JetBrains Mono',monospace;
+  }
+  .holiday-empty{color:var(--text-low);font-size:12px;padding:10px 4px;}
+
+  .feeder-table{width:100%;border-collapse:collapse;margin-top:6px;}
+  .feeder-table th{
+    text-align:left;font-size:10px;color:var(--text-low);text-transform:uppercase;
+    letter-spacing:0.05em;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);
+  }
+  .feeder-table td{
+    padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .feeder-table tr:last-child td{border-bottom:none;}
+  .feeder-name{display:flex;align-items:center;gap:8px;}
+  .feeder-swatch{width:9px;height:9px;border-radius:50%;}
+  .feeder-val{font-family:'JetBrains Mono',monospace;text-align:right;color:var(--text-hi);}
+
+  footer{
+    max-width:1400px;margin:0 auto;padding:0 28px 30px;
+    color:var(--text-low);font-size:11px;line-height:1.6;
+  }
+  footer a{color:var(--text-mid);}
+
+  ::-webkit-scrollbar{width:7px;height:7px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line-bright);border-radius:4px;}
+
+  .loading-row{display:flex;align-items:center;gap:10px;color:var(--text-low);font-size:12px;padding:20px 0;}
+  .spinner{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid var(--line-bright); border-top-color:var(--amber);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .api-config{
+    font-size:11px; color:var(--text-low); font-family:'JetBrains Mono',monospace;
+    display:flex; align-items:center; gap:8px; margin-top:8px;
+  }
+  .api-config input{
+    background:var(--bg-0); border:1px solid var(--line-bright); color:var(--text-mid);
+    font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 8px; border-radius:3px;
+    width:220px;
+  }
+  .api-config button{
+    background:var(--amber-dim); border:1px solid var(--amber); color:var(--amber);
+    font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 10px; border-radius:3px;
+    cursor:pointer;
+  }
+  .api-config button:hover{background:var(--amber); color:var(--bg-0);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">APU</div>
+    <div class="brand-text">
+      <div class="t1">Grid Forecast Console</div>
+      <div class="t2">Apex Power &amp; Utilities — Dhanbad, Jharkhand</div>
+    </div>
+  </div>
+  <div id="statusPill" class="status-pill"><span class="dot warn" id="statusDot"></span><span id="statusText">Connecting…</span></div>
+</div>
+
+<div class="wrap">
+
+  <div class="panel" style="margin-bottom:20px;">
+    <div class="api-config">
+      <span>API&nbsp;BASE</span>
+      <input id="apiBaseInput" type="text" value="http://localhost:8000" />
+      <button onclick="reloadAll()">Reload</button>
+      <span id="originText" style="margin-left:auto;color:var(--text-low);"></span>
+    </div>
+  </div>
+
+  <!-- HERO: signature SCADA-style readout -->
+  <div class="panel hero">
+    <div>
+      <span class="eyebrow">Forecast Origin · Block of Day</span>
+      <div class="readout">
+        <span class="readout-digits" id="blockDigits">— — —</span>
+        <span class="readout-label">/ 144<br>10-min blocks</span>
+      </div>
+      <div class="block-track" id="blockTrack"></div>
+    </div>
+    <div class="total-now">
+      <span class="num" id="totalNow">—</span><span class="unit">kW</span>
+      <div class="lbl">Total Forecast Load · Next Block</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">24-Hour Load Forecast</div>
+            <div class="panel-sub">All feeders · 96 × 10-minute blocks ahead of forecast origin</div>
+          </div>
+        </div>
+        <div class="legend-row" id="legendRow"></div>
+        <div class="chart-box"><canvas id="forecastChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Per-Feeder Snapshot</div>
+            <div class="panel-sub">Predicted load at next forecast block</div>
+          </div>
+        </div>
+        <table class="feeder-table" id="feederTable">
+          <thead><tr><th>Feeder</th><th style="text-align:right;">Predicted (kW)</th></tr></thead>
+          <tbody id="feederTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Weather — Dhanbad</div>
+            <div class="panel-sub">Forecast window</div>
+          </div>
+        </div>
+        <div class="weather-grid" id="weatherGrid">
+          <div class="loading-row"><div class="spinner"></div>Loading…</div>
+        </div>
+        <div class="weather-source" id="weatherSource"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Localized Holidays</div>
+            <div class="panel-sub">Dhanbad / Jharkhand calendar</div>
+          </div>
+        </div>
+        <div class="holiday-list" id="holidayList">
+          <div class="loading-row"><div class="spinner"></div>Loading…</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:10px;">Weather Trend</div>
+        <div class="chart-box" style="height:180px;"><canvas id="weatherChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Prototype dashboard for the Intelligent Power Demand Forecasting assignment (Exascale Deeptech &amp; AI).
+  Forecasts are generated by a LightGBM model trained on historical APU feeder data; weather is sourced live from
+  Open-Meteo with an automatic synthetic fallback when offline (see backend <code>fetch_weather.py</code>). Holiday data is a
+  manually sourced Dhanbad/Jharkhand calendar — see the project notebook for full sourcing methodology.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

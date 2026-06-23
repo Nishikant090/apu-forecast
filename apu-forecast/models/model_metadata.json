@@ -1,0 +1,72 @@
+{
+  "feeders": [
+    "F1_132KV_PowerConsumption",
+    "F2_132KV_PowerConsumption",
+    "F3_132KV_PowerConsumption"
+  ],
+  "max_horizon": 96,
+  "block_minutes": 10,
+  "origin_feature_cols": [
+    "block_of_day_sin",
+    "block_of_day_cos",
+    "day_of_week_num_sin",
+    "day_of_week_num_cos",
+    "day_of_year_sin",
+    "day_of_year_cos",
+    "is_weekend",
+    "is_holiday",
+    "is_jharkhand_local_holiday",
+    "is_midnight_transition",
+    "Temperature",
+    "Humidity",
+    "WindSpeed"
+  ],
+  "target_block_feature_cols": [
+    "target_block_of_day_sin",
+    "target_block_of_day_cos",
+    "target_is_holiday",
+    "target_is_jharkhand_local_holiday",
+    "target_is_weekend"
+  ],
+  "horizon_feature_cols": [
+    "horizon"
+  ],
+  "same_day_feature_cols": [
+    "same_time_yesterday"
+  ],
+  "location": {
+    "name": "Dhanbad, Jharkhand, India",
+    "lat": 23.7957,
+    "lon": 86.4304
+  },
+  "trained_on": "Utility_consumption.csv, 2017-01-01 to 2017-12-30",
+  "evaluation_metrics": {
+    "F1_132KV_PowerConsumption": {
+      "naive_mae": 1673.8093977967524,
+      "naive_mape": 0.05549291153913925,
+      "lr_mae": 1611.5973296238942,
+      "lr_mape": 0.05425775370458079,
+      "gbm_mae": 1557.5623843870653,
+      "gbm_mape": 0.05156678639247564,
+      "gbm_r2": 0.8990093406351525
+    },
+    "F2_132KV_PowerConsumption": {
+      "naive_mae": 1640.5910305212956,
+      "naive_mape": 0.07791860648115413,
+      "lr_mae": 1747.9027818873926,
+      "lr_mape": 0.07806504464075713,
+      "gbm_mae": 1444.259484697698,
+      "gbm_mape": 0.06852121073784494,
+      "gbm_r2": 0.8893879853945805
+    },
+    "F3_132KV_PowerConsumption": {
+      "naive_mae": 1683.451819233501,
+      "naive_mape": 0.10757093830517603,
+      "lr_mae": 1673.3252907083786,
+      "lr_mape": 0.11707735090224555,
+      "gbm_mae": 1420.945768500218,
+      "gbm_mape": 0.11526880688691445,
+      "gbm_r2": 0.8898522931241107
+    }
+  }
+}
